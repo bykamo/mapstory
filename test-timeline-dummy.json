@@ -1,0 +1,76 @@
+{
+  "semanticSegments": [
+    {
+      "startTime": "2025-05-10T08:30:00.000Z",
+      "endTime": "2025-05-10T10:15:00.000Z",
+      "activitySegment": {
+        "startLocation": {
+          "latitudeE7": -61255560,
+          "longitudeE7": 1066558300,
+          "name": "Bandara Soekarno-Hatta (CGK)"
+        },
+        "endLocation": {
+          "latitudeE7": -77880560,
+          "longitudeE7": 1104319400,
+          "name": "Bandara Internasional Yogyakarta (YIA)"
+        },
+        "activityType": "FLYING",
+        "distance": 445000
+      }
+    },
+    {
+      "startTime": "2025-05-12T13:00:00.000Z",
+      "endTime": "2025-05-12T14:20:00.000Z",
+      "activitySegment": {
+        "startLocation": {
+          "latitudeE7": -77880560,
+          "longitudeE7": 1104319400,
+          "name": "Bandara Internasional Yogyakarta (YIA)"
+        },
+        "endLocation": {
+          "latitudeE7": -87480560,
+          "longitudeE7": 1151672200,
+          "name": "Bandara I Gusti Ngurah Rai (DPS)"
+        },
+        "activityType": "FLYING",
+        "distance": 535000
+      }
+    },
+    {
+      "startTime": "2025-05-15T09:40:00.000Z",
+      "endTime": "2025-05-15T11:55:00.000Z",
+      "activitySegment": {
+        "startLocation": {
+          "latitudeE7": -87480560,
+          "longitudeE7": 1151672200,
+          "name": "Bandara I Gusti Ngurah Rai (DPS)"
+        },
+        "endLocation": {
+          "latitudeE7": -50616700,
+          "longitudeE7": 1195538900,
+          "name": "Bandara Sultan Hasanuddin (UPG)"
+        },
+        "activityType": "FLYING",
+        "distance": 620000
+      }
+    },
+    {
+      "startTime": "2025-05-18T16:10:00.000Z",
+      "endTime": "2025-05-18T18:35:00.000Z",
+      "activitySegment": {
+        "startLocation": {
+          "latitudeE7": -50616700,
+          "longitudeE7": 1195538900,
+          "name": "Bandara Sultan Hasanuddin (UPG)"
+        },
+        "endLocation": {
+          "latitudeE7": -61255560,
+          "longitudeE7": 1066558300,
+          "name": "Bandara Soekarno-Hatta (CGK)"
+        },
+        "activityType": "FLYING",
+        "distance": 1400000
+      }
+    }
+  ]
+}

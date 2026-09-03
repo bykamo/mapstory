@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#BE5C32"/>
+      <stop offset="100%" stop-color="#9C4422"/>
+    </radialGradient>
+  </defs>
+  <!-- Squircle Container -->
+  <rect width="512" height="512" rx="120" fill="url(#bgGrad)"/>
+  
+  <!-- Globe Base Circle -->
+  <circle cx="240" cy="240" r="140" stroke="#FDF6ED" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Globe Grid Lines -->
+  <!-- Equator -->
+  <line x1="100" y1="240" x2="380" y2="240" stroke="#FDF6ED" stroke-width="18" stroke-linecap="round"/>
+  <!-- Upper Latitude Arc -->
+  <path d="M 136 170 Q 240 195 344 170" stroke="#FDF6ED" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <!-- Lower Latitude Arc -->
+  <path d="M 136 310 Q 240 285 344 310" stroke="#FDF6ED" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <!-- Meridian Ellipse -->
+  <path d="M 240 100 C 180 145 180 335 240 380 C 300 335 300 145 240 100 Z" stroke="#FDF6ED" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Location Pin (Cuts and overlays on bottom right) -->
+  <!-- Pin Body with fill to mask globe lines behind it -->
+  <path d="M 330 256 C 290 256 260 288 260 328 C 260 376 330 440 330 440 C 330 440 400 376 400 328 C 400 288 370 256 330 256 Z" fill="#A84C27" stroke="#FDF6ED" stroke-width="18" stroke-linejoin="round"/>
+  <!-- Pin Inner Hole -->
+  <circle cx="330" cy="324" r="26" stroke="#FDF6ED" stroke-width="18" fill="none"/>
+</svg>

@@ -1,0 +1,57 @@
+<style>
+  .layout-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:24px; }
+  .layout-card { cursor:pointer; border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--bg-secondary); transition:box-shadow .18s ease, transform .18s ease, border-color .18s ease; }
+  .layout-card:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(0,0,0,.14); }
+  .layout-card.selected { border-color:var(--accent); box-shadow:0 0 0 3px var(--selected-bg); }
+  .layout-card__mock { height:230px; padding:11px; background:#f4ecdf; color:#423629; display:flex; flex-direction:column; gap:9px; }
+  .mini-header { height:24px; border-bottom:1px solid #ddceb9; display:flex; justify-content:space-between; align-items:flex-start; font-size:8px; font-weight:800; letter-spacing:-.02em; }
+  .mini-header strong { font-size:11px; }
+  .mini-action { padding:4px 6px; border-radius:6px; background:#a86639; color:#fffaf2; font-weight:800; font-size:7px; }
+  .mini-content { flex:1; min-height:0; display:flex; gap:8px; }
+  .mini-panel { border:1px solid #dfd0be; border-radius:9px; padding:8px; background:#fffaf0; }
+  .mini-label { display:block; margin-bottom:7px; font-size:7px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#917b65; }
+  .mini-row { height:6px; margin-bottom:5px; border-radius:99px; background:#e9ddcc; }
+  .mini-row.active { background:#b97645; width:74%; }
+  .mini-map { position:relative; overflow:hidden; border:1px solid #dfd0be; border-radius:11px; background:radial-gradient(circle at 72% 22%,#bdcfbb,transparent 23%),linear-gradient(135deg,#f1e3ca,#bfd3d2 62%,#faedd7); }
+  .mini-map::before { content:""; position:absolute; top:48%; left:12%; width:72%; height:2px; background:#b66935; transform:rotate(-15deg); box-shadow:0 0 8px rgba(182,105,53,.38); }
+  .mini-map::after { content:""; position:absolute; width:8px; height:8px; border-radius:50%; background:#b66935; top:41%; left:52%; }
+  .mini-controls { position:absolute; right:7px; bottom:7px; left:7px; display:flex; justify-content:space-between; align-items:center; padding:6px 7px; border:1px solid #dfd0be; border-radius:7px; background:rgba(255,250,240,.91); color:#60452e; font-size:7px; }
+  .layout-card__copy { padding:15px 16px 17px; }
+  .layout-card__copy h3 { margin:5px 0 7px; font-size:17px; letter-spacing:-.025em; }
+  .layout-card__copy p { color:var(--text-secondary); font-size:13px; }
+  .kicker { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text-secondary); }
+  .badge { display:inline-block; margin-left:7px; padding:2px 7px; border-radius:999px; background:var(--selected-bg); color:var(--accent); font-size:10px; letter-spacing:0; vertical-align:2px; }
+  .focus .mini-left { width:34%; } .focus .mini-map { flex:1; }
+  .linear .mini-content { display:block; } .linear .mini-map { height:59%; margin-bottom:7px; } .linear .mini-panel { height:calc(41% - 7px); display:flex; gap:5px; } .linear .mini-panel .mini-label { display:none; } .linear .mini-panel .mini-row { flex:1; margin:0; }
+  .tabs .mini-tabs { display:flex; gap:4px; position:absolute; top:7px; left:7px; z-index:2; } .tabs .mini-tabs span { padding:4px 5px; background:rgba(255,250,240,.9); border-radius:5px; font-size:6px; font-weight:800; } .tabs .mini-tabs span:first-child { color:#9f552a; } .tabs .mini-map { flex:1; }
+  @media (max-width:820px) { .layout-grid { grid-template-columns:1fr; } }
+</style>
+
+<h2>Susunan kerja mana yang paling mudah dipakai?</h2>
+<p class="subtitle">Atlas Pagi dipilih. Sekarang pilih tata letak yang membuat semua fitur terlihat saat dibutuhkan, tanpa mengorbankan ruang untuk peta dan video.</p>
+
+<div class="layout-grid cards">
+  <article class="layout-card focus card" data-choice="focus-studio" onclick="toggleSelect(this)">
+    <div class="layout-card__mock">
+      <div class="mini-header"><strong>Jejak Perjalanan</strong><span class="mini-action">Ekspor video</span></div>
+      <div class="mini-content"><div class="mini-panel mini-left"><span class="mini-label">Langkah</span><div class="mini-row active"></div><div class="mini-row"></div><div class="mini-row"></div><div class="mini-row"></div></div><div class="mini-map"><div class="mini-controls"><span>00:12 / 00:18</span><strong>▶ Putar</strong></div></div></div>
+    </div>
+    <div class="layout-card__copy"><span class="kicker">A · Rekomendasi</span><h3>Studio Fokus <span class="badge">Paling jelas</span></h3><p>Kontrol terkelompok di satu panel kiri, peta tetap luas di kanan, dan tombol ekspor selalu terlihat. Di ponsel berubah menjadi urutan langkah.</p></div>
+  </article>
+
+  <article class="layout-card linear card" data-choice="linear-flow" onclick="toggleSelect(this)">
+    <div class="layout-card__mock">
+      <div class="mini-header"><strong>Jejak Perjalanan</strong><span class="mini-action">Ekspor video</span></div>
+      <div class="mini-content"><div class="mini-map"><div class="mini-controls"><span>00:12 / 00:18</span><strong>▶ Putar</strong></div></div><div class="mini-panel"><div class="mini-row active"></div><div class="mini-row"></div><div class="mini-row"></div></div></div>
+    </div>
+    <div class="layout-card__copy"><span class="kicker">B · Satu kolom</span><h3>Alur Lurus</h3><p>Semua langkah disusun ke bawah. Sangat familiar di ponsel, tetapi di desktop peta dan kontrol bersaing memperebutkan tinggi layar.</p></div>
+  </article>
+
+  <article class="layout-card tabs card" data-choice="tabs-workspace" onclick="toggleSelect(this)">
+    <div class="layout-card__mock">
+      <div class="mini-header"><strong>Jejak Perjalanan</strong><span class="mini-action">Ekspor video</span></div>
+      <div class="mini-content"><div class="mini-map"><div class="mini-tabs"><span>Peta</span><span>Rute</span><span>Gaya</span></div><div class="mini-controls"><span>00:12 / 00:18</span><strong>▶ Putar</strong></div></div></div>
+    </div>
+    <div class="layout-card__copy"><span class="kicker">C · Tab</span><h3>Ruang Kerja Bertab</h3><p>Layar paling lapang, namun pengaturan penting tersembunyi di balik tab dan membutuhkan lebih banyak perpindahan.</p></div>
+  </article>
+</div>

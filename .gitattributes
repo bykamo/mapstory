@@ -1,0 +1,17 @@
+# Auto detect text files and perform LF normalization
+* text=auto eol=lf
+
+# Explicit binary files
+*.pmtiles binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.svg text
+*.webm binary
+*.mp4 binary
+*.pbf binary
+*.sqlite binary
+
+# Documentation
+*.md text
