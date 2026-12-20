@@ -234,7 +234,7 @@ test('starts preview playback without depending on transient tile loading', () =
   assert.doesNotMatch(app, /function startGeneratedJourneyAnimation\(\)[\s\S]{0,180}!map\?\.loaded\(\)/);
 });
 
-test('keeps MapLibre frames available for deterministic WebM export', () => {
+test('keeps MapLibre frames available for deterministic video export', () => {
   assert.match(app, /preserveDrawingBuffer: true/);
   assert.match(app, /canvasContextAttributes:\s*\{\s*preserveDrawingBuffer: true/);
   assert.match(app, /async function copyRenderedMapFrame/);
@@ -251,4 +251,12 @@ test('keeps MapLibre frames available for deterministic WebM export', () => {
   assert.match(app, /exportButton\.dataset\.downloadUrl = url/);
   assert.match(app, /if \(button\.dataset\.downloadUrl\) \{[\s\S]*downloadPreparedVideo\(button\);[\s\S]*return;/);
   assert.doesNotMatch(app, /mediaRecorder\.stop\(\);\s*mediaRecorder\.onstop\s*=/);
+});
+
+test('prefers MP4 export with WebM fallback for Safari compatibility', () => {
+  assert.match(app, /function pickExportFormat\(\)/);
+  assert.match(app, /video\/mp4;codecs=avc1/);
+  assert.match(app, /video\/webm;codecs=vp9/);
+  assert.match(app, /\.\$\{exportFormat\.extension\}/);
+  assert.doesNotMatch(app, /options = \{ mimeType: 'video\/webm' \}/);
 });

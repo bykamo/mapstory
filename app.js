@@ -1332,6 +1332,20 @@ async function copyRenderedMapFrame(mapCanvas, ctx, sourceRect, targetRect) {
 }
 
 // 10. Video Exporter (Multi-Aspect Ratio 9:16, 1:1, 16:9 and 1080p/720p)
+// Prefer MP4/H.264: it uploads cleanly to TikTok/Reels and is the only
+// MediaRecorder format Safari offers. WebM stays as the Firefox fallback.
+function pickExportFormat() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return null;
+  const candidates = [
+    { mimeType: 'video/mp4;codecs=avc1.640028', extension: 'mp4', label: 'MP4' },
+    { mimeType: 'video/mp4', extension: 'mp4', label: 'MP4' },
+    { mimeType: 'video/webm;codecs=vp9', extension: 'webm', label: 'WebM' },
+    { mimeType: 'video/webm;codecs=vp8', extension: 'webm', label: 'WebM' },
+    { mimeType: 'video/webm', extension: 'webm', label: 'WebM' }
+  ];
+  return candidates.find(c => MediaRecorder.isTypeSupported(c.mimeType)) || null;
+}
+
 async function exportVideo916() {
   if (isExporting || allInterpolatedPoints.length === 0) return;
 
@@ -1345,7 +1359,7 @@ async function exportVideo916() {
   const exportStatusTitle = document.getElementById('export-status-title');
   const exportButton = document.getElementById('btn-export-mp4');
   if (exportBox) exportBox.classList.remove('hidden');
-  if (exportStatusTitle) exportStatusTitle.lastChild.textContent = ' Merender video WebM...';
+  const exportFormat = pickExportFormat();
   if (exportButton) exportButton.disabled = true;
 
   let targetWidth = 1080;
@@ -1366,6 +1380,14 @@ async function exportVideo916() {
   canvas.width = targetWidth;
   canvas.height = targetHeight;
   const ctx = canvas.getContext('2d');
+  if (!exportFormat || typeof canvas.captureStream !== 'function') {
+    isExporting = false;
+    if (exportButton) exportButton.disabled = false;
+    if (exportStatusTitle) exportStatusTitle.lastChild.textContent = ' Browser ini belum mendukung ekspor video. Coba Chrome atau Safari versi terbaru.';
+    restartPlayback();
+    return;
+  }
+  if (exportStatusTitle) exportStatusTitle.lastChild.textContent = ` Merender video ${exportFormat.label}...`;
 
   const stream = canvas.captureStream(30);
   const videoTrack = stream.getVideoTracks()[0];
@@ -1373,10 +1395,7 @@ async function exportVideo916() {
   const frameIntervalMs = 1000 / 30;
   let previousFrameTime = performance.now();
 
-  let options = { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 10000000 };
-  if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-    options = { mimeType: 'video/webm' };
-  }
+  const options = { mimeType: exportFormat.mimeType, videoBitsPerSecond: 10000000 };
 
   const mediaRecorder = new MediaRecorder(stream, options);
   mediaRecorder.ondataavailable = (e) => {
@@ -1714,10 +1733,10 @@ async function exportVideo916() {
   if (exportProgress) exportProgress.style.transform = 'scaleX(1)';
   if (exportPercent) exportPercent.innerText = '100%';
 
-  const blob = new Blob(recordedBlobs, { type: mediaRecorder.mimeType || 'video/webm' });
+  const blob = new Blob(recordedBlobs, { type: mediaRecorder.mimeType || exportFormat.mimeType });
   const url = URL.createObjectURL(blob);
   const cleanTitle = (journeyTitle || 'mapstory').toLowerCase().replace(/[^a-z0-9]/g, '_');
-  const downloadName = `${cleanTitle}_${aspectRatio.replace(':', 'x')}_${videoQuality}.webm`;
+  const downloadName = `${cleanTitle}_${aspectRatio.replace(':', 'x')}_${videoQuality}.${exportFormat.extension}`;
 
   if (exportStatusTitle) exportStatusTitle.lastChild.textContent = ' Video siap diunduh';
   if (exportButton) {
@@ -1725,7 +1744,7 @@ async function exportVideo916() {
     exportButton.dataset.downloadUrl = url;
     exportButton.dataset.downloadName = downloadName;
     const exportLabel = document.getElementById('export-btn-label');
-    if (exportLabel) exportLabel.innerText = 'Unduh WebM';
+    if (exportLabel) exportLabel.innerText = `Unduh ${exportFormat.label}`;
   }
 
   isExporting = false;
