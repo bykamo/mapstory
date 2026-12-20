@@ -663,6 +663,21 @@ function formatTimelineDate(value) {
   return 'Tanpa tanggal';
 }
 
+// Short place label for the HUD: drop facility prefixes and the (CODE) tag,
+// e.g. "Bandara Changi Singapura (SIN)" -> "Changi Singapura".
+function shortPlaceName(name, fallback) {
+  const clean = (name || '').split(' (')[0].split(',')[0].trim()
+    .replace(/^(bandara|stasiun|pelabuhan|airport|station)\s+(internasional\s+|international\s+)?/i, '');
+  return clean || fallback || '';
+}
+
+const HUD_MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+function formatHudDate(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate || '');
+  if (!m) return isoDate || '';
+  return `${Number(m[3])} ${HUD_MONTHS_ID[Number(m[2]) - 1]} ${m[1]}`;
+}
+
 function parseTimelineInput(input) {
   const segments = [];
   let skippedCount = 0;
@@ -859,6 +874,7 @@ function buildInterpolatedRoute(segments) {
         date: seg.date,
         legIndex: i,
         legTotal: segments.length,
+        legProgress: fraction,
         showVehicle: true,
         phase: 'flying',
         activeArcCoords: [...currentArcTrack],
@@ -895,6 +911,7 @@ function buildInterpolatedRoute(segments) {
             date: seg.date,
             legIndex: i,
             legTotal: segments.length,
+            legProgress: 1,
             showVehicle: true,
             phase: 'transit',
             activeArcCoords: [...arcCoords],
@@ -936,6 +953,7 @@ function buildInterpolatedRoute(segments) {
             date: seg.date,
             legIndex: i,
             legTotal: segments.length,
+            legProgress: 1,
             showVehicle: true,
             phase: 'transit',
             activeArcCoords: [...activeBridgeCoords],
@@ -1244,54 +1262,23 @@ function renderFrame(progress, isImmediate = false) {
     bearing: currentCamBearing
   });
 
-  // 5. Update Luxury Travel HUD Overlay
-  const hudFromCode = document.getElementById('hud-from-code');
-  if (hudFromCode) hudFromCode.innerText = pt0.fromCode || '---';
-
-  const hudToCode = document.getElementById('hud-to-code');
-  if (hudToCode) hudToCode.innerText = pt0.toCode || '---';
-
-  const hudFlightName = document.getElementById('hud-flight-name');
-  if (hudFlightName) hudFlightName.innerText = pt0.flightNumber || 'FLIGHT';
-
-  const hudLegCounter = document.getElementById('hud-leg-counter');
-  if (hudLegCounter) hudLegCounter.innerText = `#${pt0.legIndex + 1}/${pt0.legTotal}`;
-
-  const hudRouteCities = document.getElementById('hud-route-cities');
-  if (hudRouteCities) {
-    if (pt0.phase === 'transit') {
-      hudRouteCities.innerText = `Menuju ${pt0.toName?.split(' (')[0] || pt0.toCode}`;
-    } else {
-      const fromCity = (pt0.fromName || pt0.fromCode || '').split(' (')[0].split(',')[0].trim();
-      const toCity = (pt0.toName || pt0.toCode || '').split(' (')[0].split(',')[0].trim();
-      hudRouteCities.innerText = `${fromCity} ➔ ${toCity}`;
-    }
-  }
-
-  const hudDate = document.getElementById('hud-date');
-  if (hudDate) hudDate.innerText = pt0.date || '';
-
-  const hudDistanceLive = document.getElementById('hud-distance-live');
-  if (hudDistanceLive) {
-    hudDistanceLive.innerText = `${Math.round(curDistance).toLocaleString()} km`;
-  }
-
-  const hudTransportIcon = document.getElementById('hud-transport-icon');
-  if (hudTransportIcon) {
-    const iconMap = {
-      'commercial-jet': 'plane',
-      'business-jet': 'send',
-      'radar-arrow': 'navigation',
-      'car': 'car',
-      'train': 'train',
-      'ship': 'ship'
-    };
-    const desiredIcon = iconMap[vehicleModel] || 'plane';
-    if (hudTransportIcon.getAttribute('data-lucide') !== desiredIcon) {
-      hudTransportIcon.setAttribute('data-lucide', desiredIcon);
-      lucide.createIcons();
-    }
-  }
+  // 5. Update journey HUD overlay
+  const setHudText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el && el.innerText !== text) el.innerText = text;
+  };
+  setHudText('hud-from-code', pt0.fromCode || '---');
+  setHudText('hud-to-code', pt0.toCode || '---');
+  setHudText('hud-from-city', shortPlaceName(pt0.fromName, pt0.fromCode));
+  setHudText('hud-to-city', shortPlaceName(pt0.toName, pt0.toCode));
+  setHudText('hud-date', formatHudDate(pt0.date));
+  setHudText('hud-leg-counter', `Segmen ${pt0.legIndex + 1} dari ${pt0.legTotal}`);
+  setHudText('hud-distance-live', `${Math.round(curDistance).toLocaleString('id-ID')} km`);
+  const legPct = Math.round(Math.min(1, Math.max(0, pt0.legProgress ?? 0)) * 1000) / 10;
+  const hudFill = document.getElementById('hud-progress-fill');
+  if (hudFill) hudFill.style.width = `${legPct}%`;
+  const hudDot = document.getElementById('hud-progress-dot');
+  if (hudDot) hudDot.style.left = `${legPct}%`;
 
   // 6. Update Scrubber Progress Bar
   const progressPercent = clampedProgress * 100;
@@ -1602,91 +1589,98 @@ async function exportVideo916() {
       ctx.restore();
     }
 
-    // 4. Draw Luxury HUD Card (Dynamic Top/Bottom Based on Aspect Ratio)
+    // 4. Draw journey HUD card (mirrors the on-screen HUD)
     const scale = targetWidth / 1080;
     const padX = 50 * scale;
     const cardW = targetWidth - padX * 2;
-    const cardH = 150 * scale;
-    
-    // In landscape (16:9) and square (1:1), place HUD at bottom with safe margin from bottom edge
+    const cardH = 196 * scale;
+
+    // In landscape (16:9) and square (1:1), place HUD at bottom with safe margin
     let padY = 60 * scale;
     if (aspectRatio === '16:9' || aspectRatio === '1:1') {
       padY = targetHeight - cardH - (50 * scale);
     }
 
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-    ctx.shadowBlur = 24 * scale;
-    ctx.shadowOffsetY = 8 * scale;
-    ctx.fillStyle = 'rgba(9, 13, 22, 0.92)';
-    ctx.roundRect(padX, padY, cardW, cardH, 24 * scale);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-    ctx.lineWidth = 1.8 * scale;
-    ctx.stroke();
-    ctx.restore();
+    const hudInk = '#F5F1E8';
+    const hudMuted = 'rgba(245, 241, 232, 0.62)';
+    const hudAccent = '#E07856';
+    const innerX = padX + 44 * scale;
+    const innerRight = padX + cardW - 44 * scale;
 
-    // Transport Aircraft Badge
-    const iconCenterX = padX + 55 * scale;
-    const iconCenterY = padY + cardH / 2;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 30 * scale;
+    ctx.shadowOffsetY = 10 * scale;
+    ctx.fillStyle = 'rgba(16, 19, 24, 0.90)';
     ctx.beginPath();
-    ctx.arc(iconCenterX, iconCenterY, 34 * scale, 0, Math.PI * 2);
+    ctx.roundRect(padX, padY, cardW, cardH, 36 * scale);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
     ctx.lineWidth = 2 * scale;
     ctx.stroke();
-
-    // Top-down Jet in HUD icon badge
-    ctx.save();
-    ctx.translate(iconCenterX, iconCenterY);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.moveTo(0, -14 * scale);
-    ctx.lineTo(16 * scale, 4 * scale);
-    ctx.lineTo(15 * scale, 7 * scale);
-    ctx.lineTo(2 * scale, 3 * scale);
-    ctx.lineTo(0, 14 * scale);
-    ctx.lineTo(-2 * scale, 3 * scale);
-    ctx.lineTo(-15 * scale, 7 * scale);
-    ctx.lineTo(-16 * scale, 4 * scale);
-    ctx.closePath();
-    ctx.fill();
     ctx.restore();
 
-    // IATA Large Route
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold ${Math.round(32 * scale)}px "JetBrains Mono", monospace`;
+    // Route codes
+    ctx.fillStyle = hudInk;
+    ctx.font = `800 ${Math.round(54 * scale)}px "Plus Jakarta Sans", sans-serif`;
     ctx.textAlign = 'left';
-    ctx.fillText(`${pt0.fromCode || 'DEP'} ➔ ${pt0.toCode || 'ARR'}`, iconCenterX + 50 * scale, padY + 60 * scale);
-
-    // Flight Number Badge
-    ctx.fillStyle = '#1E293B';
-    ctx.roundRect(iconCenterX + 280 * scale, padY + 34 * scale, 130 * scale, 34 * scale, 8 * scale);
-    ctx.fill();
-    ctx.fillStyle = '#E2E8F0';
-    ctx.font = `bold ${Math.round(17 * scale)}px "JetBrains Mono", monospace`;
-    ctx.textAlign = 'center';
-    ctx.fillText(pt0.flightNumber || 'FLIGHT', iconCenterX + 345 * scale, padY + 57 * scale);
-    ctx.textAlign = 'left';
-
-    // Subtitle City Names
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = `500 ${Math.round(22 * scale)}px "Plus Jakarta Sans", sans-serif`;
-    const fromCity = (pt0.fromName || pt0.fromCode || '').split(' (')[0].split(',')[0].trim();
-    const toCity = (pt0.toName || pt0.toCode || '').split(' (')[0].split(',')[0].trim();
-    ctx.fillText(`${fromCity} ➔ ${toCity}`, iconCenterX + 50 * scale, padY + 110 * scale);
-
-    // Live Distance on Top Right
-    ctx.fillStyle = trailColor;
-    ctx.font = `bold ${Math.round(32 * scale)}px "JetBrains Mono", monospace`;
+    ctx.fillText(pt0.fromCode || '---', innerX, padY + 74 * scale);
     ctx.textAlign = 'right';
-    ctx.fillText(`${Math.round(curDistance).toLocaleString()} km`, padX + cardW - 30 * scale, padY + 60 * scale);
+    ctx.fillText(pt0.toCode || '---', innerRight, padY + 74 * scale);
 
-    // Date & Leg Counter
-    ctx.fillStyle = '#64748B';
-    ctx.font = `600 ${Math.round(19 * scale)}px "JetBrains Mono", monospace`;
-    ctx.fillText(`#${pt0.legIndex + 1}/${pt0.legTotal} · ${pt0.date || ''}`, padX + cardW - 30 * scale, padY + 110 * scale);
+    // City names under the codes
+    ctx.fillStyle = hudMuted;
+    ctx.font = `500 ${Math.round(27 * scale)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(shortPlaceName(pt0.fromName, pt0.fromCode), innerX, padY + 112 * scale);
+    ctx.textAlign = 'right';
+    ctx.fillText(shortPlaceName(pt0.toName, pt0.toCode), innerRight, padY + 112 * scale);
+
+    // Leg progress track between the codes
+    const trackY = padY + 56 * scale;
+    const trackX0 = innerX + 190 * scale;
+    const trackX1 = innerRight - 190 * scale;
+    const legFrac = Math.min(1, Math.max(0, pt0.legProgress ?? 0));
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 4 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(trackX0, trackY);
+    ctx.lineTo(trackX1, trackY);
+    ctx.stroke();
+    if (legFrac > 0) {
+      ctx.strokeStyle = hudAccent;
+      ctx.beginPath();
+      ctx.moveTo(trackX0, trackY);
+      ctx.lineTo(trackX0 + (trackX1 - trackX0) * legFrac, trackY);
+      ctx.stroke();
+    }
+    ctx.fillStyle = hudAccent;
+    ctx.beginPath();
+    ctx.arc(trackX0 + (trackX1 - trackX0) * legFrac, trackY, 11 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#101318';
+    ctx.lineWidth = 4 * scale;
+    ctx.stroke();
+
+    // Meta line: date + segment on the left, distance on the right
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+    ctx.lineWidth = 2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(innerX, padY + 140 * scale);
+    ctx.lineTo(innerRight, padY + 140 * scale);
+    ctx.stroke();
+
+    ctx.fillStyle = hudMuted;
+    ctx.font = `500 ${Math.round(28 * scale)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`${formatHudDate(pt0.date)} · Segmen ${pt0.legIndex + 1} dari ${pt0.legTotal}`, innerX, padY + 176 * scale);
+
+    ctx.fillStyle = hudInk;
+    ctx.font = `700 ${Math.round(32 * scale)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText(`${Math.round(curDistance).toLocaleString('id-ID')} km`, innerRight, padY + 176 * scale);
     ctx.textAlign = 'left';
 
     // Map attribution remains visible in the exported video.
