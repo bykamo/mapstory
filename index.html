@@ -331,6 +331,97 @@
       transition: top 260ms ease, bottom 260ms ease, left 260ms ease, right 260ms ease, transform 260ms ease, opacity 300ms ease;
     }
 
+    .hud-card {
+      background: rgba(16, 19, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 18px;
+      padding: 14px 18px 12px;
+      color: #f5f1e8;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    }
+    .hud-route {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .hud-endpoint {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      max-width: 38%;
+    }
+    .hud-endpoint-right { align-items: flex-end; text-align: right; margin-left: auto; }
+    .hud-code {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+    .hud-city {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(245, 241, 232, 0.62);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      margin-top: 2px;
+    }
+    .hud-track {
+      position: relative;
+      flex: 1;
+      height: 22px;
+      margin-top: 2px;
+    }
+    .hud-track-line {
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 2px;
+    }
+    .hud-track-fill {
+      position: absolute;
+      left: 0; top: 50%;
+      height: 2px;
+      width: 0%;
+      transform: translateY(-50%);
+      background: #e07856;
+      border-radius: 2px;
+    }
+    .hud-track-dot {
+      position: absolute;
+      top: 50%; left: 0%;
+      width: 9px; height: 9px;
+      transform: translate(-50%, -50%);
+      background: #e07856;
+      border: 2px solid #101318;
+      border-radius: 50%;
+    }
+    .hud-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(245, 241, 232, 0.62);
+      white-space: nowrap;
+    }
+    .hud-distance {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f5f1e8;
+      font-variant-numeric: tabular-nums;
+    }
+
     .mockup-916 #hud-overlay {
       top: 52px;
       bottom: auto;
@@ -365,9 +456,9 @@
       width: 140px;
     }
 
-    .mockup-169 #hud-overlay .glass-pill,
-    .mockup-11 #hud-overlay .glass-pill {
-      padding: 0.5rem 0.75rem;
+    .mockup-169 .hud-card,
+    .mockup-11 .hud-card {
+      padding: 10px 16px 9px;
     }
 
     /* iPhone 15 Pro Titanium Precision Buttons with Highlights (Portrait 9:16) */
@@ -688,40 +779,6 @@
     .atlas-shell #map-viewport .text-white,
     .atlas-shell #map-viewport .text-slate-300,
     .atlas-shell #map-viewport .text-slate-400 { color: #f9f4ea !important; }
-    .atlas-shell #hud-overlay .glass-pill {
-      background: rgba(14, 21, 30, 0.94) !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
-      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.4) !important;
-      backdrop-filter: blur(14px);
-    }
-    .atlas-shell #hud-overlay #hud-icon-box {
-      background-color: rgba(30, 41, 59, 0.95) !important;
-      border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    }
-    .atlas-shell #hud-overlay #hud-flight-name,
-    .atlas-shell #hud-overlay #hud-leg-counter {
-      background-color: rgba(30, 41, 59, 0.9) !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
-      color: #f1f5f9 !important;
-      font-weight: 700;
-    }
-    .atlas-shell #hud-overlay #hud-from-code,
-    .atlas-shell #hud-overlay #hud-to-code {
-      color: #ffffff !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-    }
-    .atlas-shell #hud-overlay #hud-route-cities {
-      color: #cbd5e1 !important;
-      font-weight: 500;
-    }
-    .atlas-shell #hud-overlay #hud-date {
-      color: #94a3b8 !important;
-      font-weight: 600;
-    }
-    .atlas-shell #hud-overlay #hud-distance-live {
-      color: #fbbf24 !important;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-    }
     .atlas-shell .status-chip { background: #edf4e8; border-color: #b8cbb2; color: #44613b; }
     .atlas-shell #timeline-seek-bar::before { background: #e8d8c2; }
     .atlas-shell #timeline-progress-fill,
@@ -1218,38 +1275,28 @@
           <!-- iOS Home Gesture Bar -->
           <div id="ios-home-bar" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1 bg-white/40 rounded-full z-30 pointer-events-none backdrop-blur-sm shadow-sm"></div>
 
-          <!-- Realtime Luxury Travel HUD (Flighty / Apple iOS Style) -->
+          <!-- Journey HUD: route codes, leg progress, meta line -->
           <div id="hud-overlay" class="absolute left-3 right-3 z-20 pointer-events-none transition-opacity duration-300 opacity-0">
-            <div class="glass-pill p-3 rounded-2xl flex items-center justify-between shadow-2xl border border-white/20 bg-slate-950/85 backdrop-blur-xl">
-              
-              <!-- Left: Transport Icon & Route Details -->
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div id="hud-icon-box" class="w-8 h-8 rounded-xl bg-slate-900/90 border border-slate-700/80 flex-shrink-0 flex items-center justify-center shadow-inner transition-colors">
-                  <i data-lucide="plane" class="w-4 h-4 text-white" id="hud-transport-icon"></i>
+            <div class="hud-card">
+              <div class="hud-route">
+                <div class="hud-endpoint">
+                  <span id="hud-from-code" class="hud-code">---</span>
+                  <span id="hud-from-city" class="hud-city">Asal</span>
                 </div>
-                
-                <div class="min-w-0 space-y-0.5">
-                  <!-- Flight Code & IATA Route -->
-                  <div class="flex items-center gap-1.5 flex-nowrap">
-                    <span id="hud-from-code" class="font-mono font-extrabold text-xs text-white tracking-wide">---</span>
-                    <i data-lucide="arrow-right" class="w-3 h-3 text-amber-400 inline-block flex-shrink-0"></i>
-                    <span id="hud-to-code" class="font-mono font-extrabold text-xs text-white tracking-wide">---</span>
-                    <span id="hud-flight-name" class="text-[10px] font-mono font-bold text-slate-300 bg-slate-800/90 px-1.5 py-0.2 rounded border border-slate-700/80 truncate">PERJALANAN</span>
-                  </div>
-                  <!-- Clean City Subtitle -->
-                  <p id="hud-route-cities" class="text-[10px] font-medium text-slate-400 truncate max-w-[155px]">Menunggu rute Timeline</p>
+                <div class="hud-track" aria-hidden="true">
+                  <span class="hud-track-line"></span>
+                  <span id="hud-progress-fill" class="hud-track-fill"></span>
+                  <span id="hud-progress-dot" class="hud-track-dot"></span>
+                </div>
+                <div class="hud-endpoint hud-endpoint-right">
+                  <span id="hud-to-code" class="hud-code">---</span>
+                  <span id="hud-to-city" class="hud-city">Tujuan</span>
                 </div>
               </div>
-
-              <!-- Right: Distance Metric & Leg / Date -->
-              <div class="flex flex-col items-end flex-shrink-0 pl-2 text-right">
-                <span id="hud-distance-live" class="text-xs font-mono font-bold text-amber-400 tracking-tight">0 km</span>
-                <div class="flex items-center gap-1 mt-0.5">
-                  <span id="hud-leg-counter" class="text-[9px] font-mono text-slate-300 bg-slate-800/90 px-1.5 py-0.2 rounded border border-slate-700/80">--/--</span>
-                  <span id="hud-date" class="text-[9px] font-mono text-slate-400">--</span>
-                </div>
+              <div class="hud-meta">
+                <span><span id="hud-date">--</span> · <span id="hud-leg-counter">Segmen --</span></span>
+                <span id="hud-distance-live" class="hud-distance">0 km</span>
               </div>
-
             </div>
           </div>
 
@@ -1354,6 +1401,6 @@
   <canvas id="offscreen-video-canvas" width="1080" height="1920" class="hidden"></canvas>
 
   <!-- Application Logic -->
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>
