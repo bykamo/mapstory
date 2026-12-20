@@ -1,19 +1,16 @@
 /**
  * MapStory — Full Client-Side Flight & Travel Visualizer
  * Inspired by Flightradar24 & Flighty Aviation Models, with 3D Globe Maps and Multi-Aspect Ratios.
- * Powered by MapLibre GL JS, self-hosted PMTiles, Turf.js Geodesics, and MediaRecorder.
+ * Powered by MapLibre GL JS, OpenFreeMap vector tiles, Turf.js Geodesics, and MediaRecorder.
  */
 
-// Register once before any MapLibre source tries to resolve a pmtiles:// URL.
-let protocol = new pmtiles.Protocol();
-maplibregl.addProtocol("pmtiles", protocol.tile);
-
-// Serve this archive from the same origin to keep the WebGL canvas export-safe.
-const PMTILES_ARCHIVE_URL = 'pmtiles://./tiles/world.pmtiles';
-const LABELS_ARCHIVE_URL = 'pmtiles://./tiles/labels.pmtiles';
-const PMTILES_SOURCE_ID = 'openmaptiles';
-const PMTILES_ATTRIBUTION = '<a href="https://openmaptiles.org">OpenMapTiles</a> © <a href="https://openstreetmap.org/copyright">OpenStreetMap contributors</a>';
-const PMTILES_EXPORT_ATTRIBUTION = 'OpenMapTiles © OpenStreetMap contributors';
+// Basemap tiles come from OpenFreeMap's public instance: free, no API key,
+// and CORS-enabled, so the WebGL canvas stays export-safe. The TileJSON uses
+// the OpenMapTiles schema, matching the source layers styled below.
+const BASEMAP_TILEJSON_URL = 'https://tiles.openfreemap.org/planet';
+const BASEMAP_SOURCE_ID = 'openmaptiles';
+const BASEMAP_ATTRIBUTION = '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a> Data from <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>';
+const BASEMAP_EXPORT_ATTRIBUTION = 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap';
 const BASEMAP_THEME_NAMES = {
   'satellite': 'Atlas Hijau',
   'flighty': 'Flighty Dark',
@@ -22,9 +19,8 @@ const BASEMAP_THEME_NAMES = {
   'positron': 'Positron Light'
 };
 
-// Planetiler generated this archive with OpenMapTilesProfile. These palettes
-// deliberately target OpenMapTiles source layers (water, transportation,
-// place, etc.), not the incompatible Protomaps schema.
+// These palettes deliberately target OpenMapTiles source layers (water,
+// transportation, place, etc.), not the incompatible Protomaps schema.
 const OPENMAPTILES_PALETTES = {
   'flighty': {
     land: '#334A62', water: '#071B33', waterway: '#2D7198',
@@ -64,7 +60,7 @@ function openMapTilesLayers(styleKey) {
   return [
     { id: 'basemap-background', type: 'background', paint: { 'background-color': p.land } },
     {
-      id: 'basemap-landcover', type: 'fill', source: PMTILES_SOURCE_ID,
+      id: 'basemap-landcover', type: 'fill', source: BASEMAP_SOURCE_ID,
       'source-layer': 'landcover', minzoom: 7,
       paint: {
         'fill-color': ['match', ['get', 'class'],
@@ -74,7 +70,7 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-landuse', type: 'fill', source: PMTILES_SOURCE_ID,
+      id: 'basemap-landuse', type: 'fill', source: BASEMAP_SOURCE_ID,
       'source-layer': 'landuse', minzoom: 4,
       paint: {
         'fill-color': ['match', ['get', 'class'],
@@ -84,17 +80,17 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-park', type: 'fill', source: PMTILES_SOURCE_ID,
+      id: 'basemap-park', type: 'fill', source: BASEMAP_SOURCE_ID,
       'source-layer': 'park', minzoom: 4,
       paint: { 'fill-color': p.park, 'fill-opacity': 0.92 }
     },
     {
-      id: 'basemap-water', type: 'fill', source: PMTILES_SOURCE_ID,
+      id: 'basemap-water', type: 'fill', source: BASEMAP_SOURCE_ID,
       'source-layer': 'water',
       paint: { 'fill-color': p.water }
     },
     {
-      id: 'basemap-waterway', type: 'line', source: PMTILES_SOURCE_ID,
+      id: 'basemap-waterway', type: 'line', source: BASEMAP_SOURCE_ID,
       'source-layer': 'waterway', minzoom: 8,
       paint: {
         'line-color': p.waterway,
@@ -102,12 +98,12 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-building', type: 'fill', source: PMTILES_SOURCE_ID,
+      id: 'basemap-building', type: 'fill', source: BASEMAP_SOURCE_ID,
       'source-layer': 'building', minzoom: 13,
       paint: { 'fill-color': p.building, 'fill-opacity': 0.82 }
     },
     {
-      id: 'basemap-road-casing', type: 'line', source: PMTILES_SOURCE_ID,
+      id: 'basemap-road-casing', type: 'line', source: BASEMAP_SOURCE_ID,
       'source-layer': 'transportation', minzoom: 5,
       filter: ['!=', ['get', 'class'], 'rail'],
       paint: {
@@ -117,7 +113,7 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-roads', type: 'line', source: PMTILES_SOURCE_ID,
+      id: 'basemap-roads', type: 'line', source: BASEMAP_SOURCE_ID,
       'source-layer': 'transportation', minzoom: 5,
       filter: ['!=', ['get', 'class'], 'rail'],
       paint: {
@@ -130,7 +126,7 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-rail', type: 'line', source: PMTILES_SOURCE_ID,
+      id: 'basemap-rail', type: 'line', source: BASEMAP_SOURCE_ID,
       'source-layer': 'transportation', minzoom: 8,
       filter: ['==', ['get', 'class'], 'rail'],
       paint: {
@@ -140,7 +136,7 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-boundary', type: 'line', source: PMTILES_SOURCE_ID,
+      id: 'basemap-boundary', type: 'line', source: BASEMAP_SOURCE_ID,
       'source-layer': 'boundary',
       filter: ['!=', ['get', 'maritime'], 1],
       paint: {
@@ -150,7 +146,7 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-water-label', type: 'symbol', source: PMTILES_SOURCE_ID,
+      id: 'basemap-water-label', type: 'symbol', source: BASEMAP_SOURCE_ID,
       'source-layer': 'water_name', minzoom: 3,
       layout: {
         'text-field': localizedName,
@@ -164,7 +160,7 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-country-label', type: 'symbol', source: 'labels', 'source-layer': 'place',
+      id: 'basemap-country-label', type: 'symbol', source: BASEMAP_SOURCE_ID, 'source-layer': 'place',
       filter: ['==', ['get', 'class'], 'country'],
       minzoom: 0, maxzoom: 8,
       layout: {
@@ -183,7 +179,7 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-place-label', type: 'symbol', source: 'labels', 'source-layer': 'place',
+      id: 'basemap-place-label', type: 'symbol', source: BASEMAP_SOURCE_ID, 'source-layer': 'place',
       filter: ['!=', ['get', 'class'], 'country'],
       minzoom: 3,
       layout: {
@@ -201,7 +197,7 @@ function openMapTilesLayers(styleKey) {
       }
     },
     {
-      id: 'basemap-road-label', type: 'symbol', source: PMTILES_SOURCE_ID,
+      id: 'basemap-road-label', type: 'symbol', source: BASEMAP_SOURCE_ID,
       'source-layer': 'transportation_name', minzoom: 11,
       layout: {
         'symbol-placement': 'line', 'text-field': localizedName,
@@ -215,17 +211,14 @@ function openMapTilesLayers(styleKey) {
   ];
 }
 
-function createPmtilesMapStyle(styleKey) {
+function createBasemapStyle(styleKey) {
   return {
     version: 8,
     name: BASEMAP_THEME_NAMES[styleKey] || BASEMAP_THEME_NAMES.voyager,
-    glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
-      [PMTILES_SOURCE_ID]: {
-        type: 'vector', url: PMTILES_ARCHIVE_URL, attribution: PMTILES_ATTRIBUTION
-      },
-      'labels': {
-        type: 'vector', url: LABELS_ARCHIVE_URL
+      [BASEMAP_SOURCE_ID]: {
+        type: 'vector', url: BASEMAP_TILEJSON_URL, attribution: BASEMAP_ATTRIBUTION
       }
     },
     layers: openMapTilesLayers(styleKey)
@@ -233,11 +226,11 @@ function createPmtilesMapStyle(styleKey) {
 }
 
 const MAP_STYLES = {
-  'satellite': createPmtilesMapStyle('satellite'),
-  'flighty': createPmtilesMapStyle('flighty'),
-  'dark-matter': createPmtilesMapStyle('dark-matter'),
-  'voyager': createPmtilesMapStyle('voyager'),
-  'positron': createPmtilesMapStyle('positron')
+  'satellite': createBasemapStyle('satellite'),
+  'flighty': createBasemapStyle('flighty'),
+  'dark-matter': createBasemapStyle('dark-matter'),
+  'voyager': createBasemapStyle('voyager'),
+  'positron': createBasemapStyle('positron')
 };
 
 // Application State & Studio Configuration
@@ -1697,7 +1690,7 @@ async function exportVideo916() {
     ctx.textAlign = 'left';
 
     // Map attribution remains visible in the exported video.
-    const attrText = PMTILES_EXPORT_ATTRIBUTION;
+    const attrText = BASEMAP_EXPORT_ATTRIBUTION;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.font = `${Math.round(13 * scale)}px "Plus Jakarta Sans", sans-serif`;
     ctx.textAlign = 'right';

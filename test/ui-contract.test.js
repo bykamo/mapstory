@@ -182,28 +182,29 @@ test('keeps route sources intact across map styles and coordinate transitions', 
   assert.match(app, /activeArcCoords: \[\.\.\.activeBridgeCoords\]/);
 });
 
-test('uses one self-hosted OpenMapTiles-schema PMTiles basemap for every map theme', () => {
-  assert.match(html, /pmtiles@3\.0\.7\/dist\/pmtiles\.js/);
-  assert.match(app, /let protocol = new pmtiles\.Protocol\(\)/);
-  assert.match(app, /maplibregl\.addProtocol\("pmtiles", protocol\.tile\)/);
-  assert.match(app, /const PMTILES_ARCHIVE_URL = 'pmtiles:\/\/\.\/tiles\/(indonesia|world)\.pmtiles'/);
-  assert.match(app, /const PMTILES_SOURCE_ID = 'openmaptiles'/);
+test('uses one OpenFreeMap OpenMapTiles-schema basemap for every map theme', () => {
+  assert.doesNotMatch(html, /pmtiles/);
+  assert.doesNotMatch(app, /pmtiles/);
+  assert.match(app, /const BASEMAP_TILEJSON_URL = 'https:\/\/tiles\.openfreemap\.org\/planet'/);
+  assert.match(app, /const BASEMAP_SOURCE_ID = 'openmaptiles'/);
+  assert.match(app, /OpenFreeMap/);
   assert.doesNotMatch(html, /@protomaps\/basemaps/);
-  assert.match(app, /function createPmtilesMapStyle\(styleKey\)/);
+  assert.match(app, /function createBasemapStyle\(styleKey\)/);
   assert.match(app, /type: 'vector'/);
-  assert.match(app, /url: PMTILES_ARCHIVE_URL/);
+  assert.match(app, /url: BASEMAP_TILEJSON_URL/);
+  assert.match(app, /glyphs: 'https:\/\/tiles\.openfreemap\.org\/fonts\//);
 
-  // Planetiler's default build emits OpenMapTilesProfile. Every visible map
-  // theme must therefore target OpenMapTiles source-layer names, not the
-  // incompatible Protomaps schema (earth/roads/places/buildings).
+  // OpenFreeMap serves the OpenMapTiles schema. Every visible map theme must
+  // therefore target OpenMapTiles source-layer names, not the incompatible
+  // Protomaps schema (earth/roads/places/buildings).
   for (const sourceLayer of [
     'water', 'landcover', 'landuse', 'park', 'transportation',
     'building', 'boundary', 'place'
   ]) {
-    assert.match(app, new RegExp(`['\"]source-layer['\"]:\\s*['\"]${sourceLayer}['\"]`));
+    assert.match(app, new RegExp(`['"]source-layer['"]:\\s*['"]${sourceLayer}['"]`));
   }
   assert.doesNotMatch(app, /basemaps\.layers\(/);
-  assert.doesNotMatch(app, /source-layer['\"]?:\s*['\"](?:earth|roads|places|buildings)['\"]/);
+  assert.doesNotMatch(app, /source-layer['"]?:\s*['"](?:earth|roads|places|buildings)['"]/);
   assert.doesNotMatch(app, /server\.arcgisonline\.com/);
   assert.doesNotMatch(app, /basemaps\.cartocdn\.com/);
 });
